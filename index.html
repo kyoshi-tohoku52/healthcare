@@ -385,6 +385,14 @@
       margin-top: 12px;
       border: 1px solid #bfdbfe;
     }
+    .period-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      margin-bottom: 4px;
+    }
   </style>
 </head>
 <body>
@@ -400,6 +408,7 @@
 
   <!-- ================= 全タブ共通：期日着地予測カード ================= -->
   <div class="prediction-card">
+    <div class="period-badge" id="pred-period-badge">期間: -- 〜 --</div>
     <div class="prediction-title" id="pred-header">🎯 目標期日の着地予測体重</div>
     <div class="prediction-val" id="pred-weight">計算中...</div>
     <div class="prediction-sub" id="pred-detail">直近のカロリー収支ペースから予測しています</div>
@@ -414,7 +423,7 @@
       </div>
       <div class="metric-box">
         <div class="metric-val" id="metric-total-deficit">-- kcal</div>
-        <div class="metric-lbl">累計赤字カロリー</div>
+        <div class="metric-lbl">期間累計赤字</div>
       </div>
     </div>
 
@@ -436,7 +445,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">直近の減量ペース診断</div>
+      <div class="card-title">期間内の減量ペース診断</div>
       <div style="font-size:0.85rem; line-height: 1.6; color:#334155;" id="weekly-balance-summary">
         データ収集中...
       </div>
@@ -467,7 +476,7 @@
     <div class="metric-grid">
       <div class="metric-box">
         <div class="metric-val" id="metric-workout-count">0 回</div>
-        <div class="metric-lbl">累計ワークアウト日数</div>
+        <div class="metric-lbl">期間ワークアウト日数</div>
       </div>
       <div class="metric-box">
         <div class="metric-val" id="metric-last-workout">--</div>
@@ -481,7 +490,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">直近のトレーニング履歴</div>
+      <div class="card-title">期間内のトレーニング履歴</div>
       <div class="log-list" id="workout-history"></div>
     </div>
   </div>
@@ -557,7 +566,7 @@
       <div id="modal-pane-diet" class="modal-tab-pane active">
         <div class="meal-block">
           <div class="meal-header">
-            <span class="meal-title">☀️ 朝食 </span>
+            <span class="meal-title">☀️ 朝食（食堂）</span>
             <button type="button" class="btn-camera" onclick="triggerCamera('b')">📸 撮影 / 解析</button>
           </div>
           <div class="meal-inputs">
@@ -569,7 +578,7 @@
 
         <div class="meal-block">
           <div class="meal-header">
-            <span class="meal-title">🍱 昼食 </span>
+            <span class="meal-title">🍱 昼食（外食・コンビニ）</span>
             <button type="button" class="btn-camera" onclick="triggerCamera('l')">📸 撮影 / 解析</button>
           </div>
           <div class="meal-inputs">
@@ -581,7 +590,7 @@
 
         <div class="meal-block">
           <div class="meal-header">
-            <span class="meal-title">🌙 夕食 </span>
+            <span class="meal-title">🌙 夕食（食堂）</span>
             <button type="button" class="btn-camera" onclick="triggerCamera('d')">📸 撮影 / 解析</button>
           </div>
           <div class="meal-inputs">
@@ -593,7 +602,7 @@
 
         <div class="meal-block">
           <div class="meal-header">
-            <span class="meal-title">🥤 間食 </span>
+            <span class="meal-title">🥤 間食・プロテイン</span>
             <button type="button" class="btn-camera" onclick="triggerCamera('s')">📸 撮影 / 解析</button>
           </div>
           <div class="meal-inputs">
@@ -626,8 +635,8 @@
             <select id="modal-workout-type">
               <option value="なし（休養）">なし（休養）</option>
               <option value="部屋トレ15分（胸・肩・脚）">部屋トレ15分（胸・肩・脚）</option>
-              <option value="ジム Day A（胸・肩・三頭）">ジム Day A（胸・肩・三頭）</option>
-              <option value="ジム Day B（背中・脚・二頭）">ジム Day B（背中・脚・二頭）</option>
+              <option value="ジム Day A（胸・肩・三頭）">ジム Day A（インクラインDB・チェストプレス・サイドレイズ）</option>
+              <option value="ジム Day B（背中・脚・二頭）">ジム Day B（ラットプル・ケーブルロー・レッグプレス）</option>
               <option value="その他・ウォーキング等">その他・ウォーキング等</option>
             </select>
           </div>
@@ -647,11 +656,24 @@
 <div id="settings-modal" class="modal-overlay">
   <div class="modal-content">
     <div class="modal-header">
-      <h2>⚙️ 目標設定 & データ管理</h2>
+      <h2>⚙️ 期間・目標設定 & データ管理</h2>
       <button class="close-btn" onclick="closeSettingsModal()">&times;</button>
     </div>
 
     <form id="form-settings">
+      <!-- 開始日 & 目標期日 -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>開始日 (スタート日)</label>
+          <input type="date" id="cfg-start-date" required>
+        </div>
+        <div class="form-group">
+          <label>目標期日 (完了日)</label>
+          <input type="date" id="cfg-target-date" required>
+        </div>
+      </div>
+
+      <!-- スタート体重 & 目標体重 -->
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="form-group">
           <label>スタート体重 (kg)</label>
@@ -665,29 +687,24 @@
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="form-group">
-          <label>目標期日 (完了日)</label>
-          <input type="date" id="cfg-target-date" required>
-        </div>
-        <div class="form-group">
           <label>基準消費(TDEE) kcal</label>
           <input type="number" id="cfg-tdee" placeholder="2100" required>
+        </div>
+        <div class="form-group">
+          <label>目標摂取 kcal/日</label>
+          <input type="number" id="cfg-target-cal" placeholder="1450" required>
         </div>
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="form-group">
-          <label>目標摂取 kcal/日</label>
-          <input type="number" id="cfg-target-cal" placeholder="1450" required>
-        </div>
-        <div class="form-group">
           <label>目標たんぱく質 g/日</label>
           <input type="number" id="cfg-target-p" placeholder="120" required>
         </div>
-      </div>
-
-      <div class="form-group">
-        <label>目標歩数 (歩/日)</label>
-        <input type="number" step="500" id="cfg-target-steps" placeholder="8000" required>
+        <div class="form-group">
+          <label>目標歩数 (歩/日)</label>
+          <input type="number" step="500" id="cfg-target-steps" placeholder="8000" required>
+        </div>
       </div>
 
       <div class="form-group">
@@ -695,7 +712,7 @@
         <input type="password" id="cfg-api-key" placeholder="AIzaSy...">
       </div>
 
-      <button type="submit" class="btn" style="margin-top:10px;">設定を保存して反映</button>
+      <button type="submit" class="btn" style="margin-top:10px;">設定を保存して再計算</button>
     </form>
 
     <!-- 定時リマインダー通知設定 -->
@@ -749,14 +766,17 @@
   const STORAGE_KEY = 'fit_tracker_core_data_v1';
   const SETTINGS_KEY = 'fit_tracker_core_settings_v1';
 
+  const todayStr = new Date().toISOString().split('T')[0];
+
   const defaultTargetDate = new Date();
   defaultTargetDate.setDate(defaultTargetDate.getDate() + 90);
   const defaultTargetDateStr = defaultTargetDate.toISOString().split('T')[0];
 
   const defaultSettings = {
+    startDate: todayStr,
+    targetDate: defaultTargetDateStr,
     startWeight: 70.0,
     targetWeight: 60.0,
-    targetDate: defaultTargetDateStr,
     tdee: 2100,
     targetCal: 1450,
     targetProtein: 120,
@@ -767,7 +787,12 @@
   let appData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"logs":{}}');
   let userSettings = Object.assign({}, defaultSettings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  // 既存データがあり startDate 未設定の場合は最古ログ日を初期値とする
+  if (!userSettings.startDate) {
+    const existingDates = Object.keys(appData.logs).sort();
+    userSettings.startDate = existingDates.length > 0 ? existingDates[0] : todayStr;
+  }
+
   document.getElementById('modal-date').value = todayStr;
 
   let chartBalanceInst = null;
@@ -777,7 +802,6 @@
   let chartStepsInst = null;
   let currentAnalyzingTarget = null;
 
-  // モーダル内部のタブ切り替え
   function switchModalTab(tabKey) {
     document.querySelectorAll('.modal-tab-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('.modal-tab-pane').forEach(pane => pane.classList.remove('active'));
@@ -788,9 +812,10 @@
   }
 
   function openSettingsModal() {
+    document.getElementById('cfg-start-date').value = userSettings.startDate || todayStr;
+    document.getElementById('cfg-target-date').value = userSettings.targetDate || defaultTargetDateStr;
     document.getElementById('cfg-start-weight').value = userSettings.startWeight;
     document.getElementById('cfg-target-weight').value = userSettings.targetWeight;
-    document.getElementById('cfg-target-date').value = userSettings.targetDate || defaultTargetDateStr;
     document.getElementById('cfg-tdee').value = userSettings.tdee;
     document.getElementById('cfg-target-cal').value = userSettings.targetCal;
     document.getElementById('cfg-target-p').value = userSettings.targetProtein;
@@ -806,9 +831,18 @@
 
   document.getElementById('form-settings').addEventListener('submit', (e) => {
     e.preventDefault();
+    const sDate = document.getElementById('cfg-start-date').value;
+    const tDate = document.getElementById('cfg-target-date').value;
+
+    if (sDate > tDate) {
+      alert('開始日は目標期日より前の日付を指定してください。');
+      return;
+    }
+
+    userSettings.startDate = sDate;
+    userSettings.targetDate = tDate;
     userSettings.startWeight = parseFloat(document.getElementById('cfg-start-weight').value);
     userSettings.targetWeight = parseFloat(document.getElementById('cfg-target-weight').value);
-    userSettings.targetDate = document.getElementById('cfg-target-date').value;
     userSettings.tdee = parseInt(document.getElementById('cfg-tdee').value, 10);
     userSettings.targetCal = parseInt(document.getElementById('cfg-target-cal').value, 10);
     userSettings.targetProtein = parseInt(document.getElementById('cfg-target-p').value, 10);
@@ -817,7 +851,7 @@
 
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
     closeSettingsModal();
-    alert('設定を保存しました！');
+    alert('設定を保存しました！指定した開始日からのデータで再計算します。');
     refreshAllViews();
   });
 
@@ -865,7 +899,7 @@
 
   function openUniversalModal() {
     loadDateIntoModal(document.getElementById('modal-date').value || todayStr);
-    switchModalTab('diet'); // 開いた時は食事タブを初期表示
+    switchModalTab('diet');
     document.getElementById('universal-modal').classList.add('open');
   }
 
@@ -937,8 +971,12 @@
     });
   }
 
-  function getSortedDates() {
-    return Object.keys(appData.logs).sort();
+  // 開始日以降のログのみ抽出してソート
+  function getActiveDates() {
+    const startStr = userSettings.startDate || '1970-01-01';
+    return Object.keys(appData.logs)
+      .filter(d => d >= startStr)
+      .sort();
   }
 
   function getOrInitLog(dateStr) {
@@ -1014,7 +1052,7 @@
   }
 
   function refreshAllViews() {
-    const dates = getSortedDates();
+    const dates = getActiveDates();
     const balanceDates = [];
     const intakes = [];
     const expenditures = [];
@@ -1023,6 +1061,7 @@
 
     const weightDates = [];
     const weights = [];
+    const weightRawDates = [];
     const stepsDates = [];
     const stepsList = [];
     const dietDates = [];
@@ -1035,17 +1074,33 @@
     let latestSteps = null;
     let todayDeficit = 0;
 
-    const targetDateObj = new Date(userSettings.targetDate || defaultTargetDateStr);
+    const startDateStr = userSettings.startDate || todayStr;
+    const targetDateStr = userSettings.targetDate || defaultTargetDateStr;
+
+    const startDateObj = new Date(startDateStr);
+    const targetDateObj = new Date(targetDateStr);
     const todayDateObj = new Date(todayStr);
+
+    const totalPlanDays = Math.max(1, Math.round((targetDateObj - startDateObj) / (1000 * 60 * 60 * 24)));
     const daysRemaining = Math.max(1, Math.round((targetDateObj - todayDateObj) / (1000 * 60 * 60 * 24)));
     const targetLossKg = Math.max(0.1, userSettings.startWeight - userSettings.targetWeight);
     const totalTargetEnergy = Math.round(targetLossKg * 7200);
+
+    // 期間バッジ更新
+    const sFmt = `${startDateObj.getMonth()+1}/${startDateObj.getDate()}`;
+    const tFmt = `${targetDateObj.getMonth()+1}/${targetDateObj.getDate()}`;
+    document.getElementById('pred-period-badge').innerText = `対象期間: ${sFmt} 〜 ${tFmt}（全${totalPlanDays}日間）`;
+
+    // 本日の食事初期表示リセット
+    document.getElementById('metric-today-cal').innerText = `0 kcal`;
+    document.getElementById('metric-today-protein').innerText = `0 g`;
 
     dates.forEach(d => {
       const entry = appData.logs[d];
       
       if (entry.weight !== null) {
         weightDates.push(d.slice(5));
+        weightRawDates.push(d);
         weights.push(entry.weight);
         latestWeight = entry.weight;
       }
@@ -1088,6 +1143,7 @@
       }
     });
 
+    // 期日着地体重の予測ロジック
     const recentDeficits = deficits.slice(-14);
     const avgRecentDeficit = recentDeficits.length > 0 
       ? Math.round(recentDeficits.reduce((a, b) => a + b, 0) / recentDeficits.length)
@@ -1114,7 +1170,8 @@
       `;
     }
 
-    document.getElementById('lbl-today-deficit-target').innerText = `本日の赤字 (目標: -${Math.round(totalTargetEnergy / (daysRemaining || 90))})`;
+    const dailyRequiredDeficit = Math.round(totalTargetEnergy / totalPlanDays);
+    document.getElementById('lbl-today-deficit-target').innerText = `本日の赤字 (目標: -${dailyRequiredDeficit})`;
     document.getElementById('lbl-diet-cal-target').innerText = `本日合計 (目標: ${userSettings.targetCal})`;
     document.getElementById('lbl-diet-p-target').innerText = `たんぱく質 (目標: ${userSettings.targetProtein}g)`;
     document.getElementById('lbl-steps-target').innerText = `目標達成率 (${userSettings.targetSteps.toLocaleString()}歩)`;
@@ -1131,9 +1188,9 @@
     document.getElementById('progress-fat-loss').style.width = `${progressPercent}%`;
     document.getElementById('label-fat-burnt').innerText = `脂肪換算: -${burntFatKg} kg 燃焼 (${progressPercent}%)`;
 
+    const ctxB = document.getElementById('chartBalance').getContext('2d');
+    if (chartBalanceInst) chartBalanceInst.destroy();
     if (balanceDates.length > 0) {
-      const ctxB = document.getElementById('chartBalance').getContext('2d');
-      if (chartBalanceInst) chartBalanceInst.destroy();
       chartBalanceInst = new Chart(ctxB, {
         type: 'bar',
         data: {
@@ -1152,23 +1209,28 @@
 
       const avgDeficit = Math.round(totalDeficitKcal / Math.max(1, balanceDates.length));
       document.getElementById('weekly-balance-summary').innerHTML = `
-        ・ 1日平均赤字: <b>約 ${avgDeficit} kcal</b><br>
+        ・ 期間内の1日平均赤字: <b>約 ${avgDeficit} kcal</b>（目標: ${dailyRequiredDeficit} kcal/日）<br>
         ・ 現在の脂肪減少ペース: <b>週 約 ${(avgDeficit * 7 / 7200).toFixed(2)} kg</b> を維持しています。
       `;
+    } else {
+      document.getElementById('weekly-balance-summary').innerHTML = `開始日（${startDateStr}）以降のデータがまだありません。右下の「＋」から記録を開始してください。`;
     }
 
+    // 体重チャート（開始日からの経過日数で目標ラインを描画）
+    const ctxW = document.getElementById('chartWeight').getContext('2d');
+    if (chartWeightInst) chartWeightInst.destroy();
     if (weights.length > 0) {
       document.getElementById('metric-cur-weight').innerText = `${latestWeight.toFixed(1)} kg`;
       const emaList = computeEMA(weights);
       document.getElementById('metric-ema-weight').innerText = `${emaList[emaList.length - 1].toFixed(1)} kg`;
       
-      const targetWeights = weights.map((_, idx) => {
-        const pace = userSettings.startWeight - (targetLossKg / 90) * idx;
+      const targetWeights = weightRawDates.map(dStr => {
+        const dObj = new Date(dStr);
+        const elapsedDays = Math.max(0, Math.round((dObj - startDateObj) / (1000 * 60 * 60 * 24)));
+        const pace = userSettings.startWeight - (targetLossKg / totalPlanDays) * elapsedDays;
         return Math.max(userSettings.targetWeight, pace);
       });
       
-      const ctxW = document.getElementById('chartWeight').getContext('2d');
-      if (chartWeightInst) chartWeightInst.destroy();
       chartWeightInst = new Chart(ctxW, {
         type: 'line',
         data: {
@@ -1185,12 +1247,18 @@
           scales: { y: { suggestedMin: userSettings.targetWeight - 2, suggestedMax: userSettings.startWeight + 2 } }
         }
       });
+    } else {
+      document.getElementById('metric-cur-weight').innerText = `-- kg`;
+      document.getElementById('metric-ema-weight').innerText = `-- kg`;
     }
 
+    // 筋トレタブ
     document.getElementById('metric-workout-count').innerText = `${workoutLogs.length} 回`;
     if (workoutLogs.length > 0) {
       const lastW = workoutLogs[workoutLogs.length - 1];
       document.getElementById('metric-last-workout').innerText = lastW.type.split('（')[0];
+    } else {
+      document.getElementById('metric-last-workout').innerText = `--`;
     }
     const historyContainer = document.getElementById('workout-history');
     historyContainer.innerHTML = workoutLogs.slice().reverse().slice(0, 10).map(w => `
@@ -1198,7 +1266,7 @@
         <strong>${w.date}</strong>: ${w.type}<br>
         <span style="color:#64748b;">${w.memo || 'メモなし'}</span>
       </div>
-    `).join('') || '<div style="color:#94a3b8;">記録がまだありません</div>';
+    `).join('') || '<div style="color:#94a3b8;">期間内の記録がまだありません</div>';
 
     const wLabels = Object.keys(weeklyWorkouts).slice(-8);
     const wCounts = wLabels.map(k => weeklyWorkouts[k]);
@@ -1222,9 +1290,10 @@
       }
     });
 
+    // 食事タブ
+    const ctxD = document.getElementById('chartDiet').getContext('2d');
+    if (chartDietInst) chartDietInst.destroy();
     if (dietDates.length > 0) {
-      const ctxD = document.getElementById('chartDiet').getContext('2d');
-      if (chartDietInst) chartDietInst.destroy();
       chartDietInst = new Chart(ctxD, {
         type: 'line',
         data: {
@@ -1261,13 +1330,14 @@
       });
     }
 
+    // 歩数タブ
+    const ctxS = document.getElementById('chartSteps').getContext('2d');
+    if (chartStepsInst) chartStepsInst.destroy();
     if (stepsList.length > 0) {
       document.getElementById('metric-latest-steps').innerText = `${latestSteps.toLocaleString()} 歩`;
       const rate = Math.min(100, Math.round((latestSteps / userSettings.targetSteps) * 100));
       document.getElementById('metric-goal-rate').innerText = `${rate} %`;
 
-      const ctxS = document.getElementById('chartSteps').getContext('2d');
-      if (chartStepsInst) chartStepsInst.destroy();
       chartStepsInst = new Chart(ctxS, {
         type: 'bar',
         data: {
@@ -1280,10 +1350,12 @@
         },
         options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
       });
+    } else {
+      document.getElementById('metric-latest-steps').innerText = `-- 歩`;
+      document.getElementById('metric-goal-rate').innerText = `-- %`;
     }
   }
 
-  // --- 一括登録フォーム送信 ---
   document.getElementById('form-universal').addEventListener('submit', (e) => {
     e.preventDefault();
     const d = document.getElementById('modal-date').value;
@@ -1361,28 +1433,24 @@
     const notifyKey = `notified_${today}_${hours}_${minutes}`;
     if (sessionStorage.getItem(notifyKey)) return;
 
-    // 06:15 朝食チェック
     if (hours === 6 && minutes >= 15 && minutes <= 30) {
       if (!meals.bCal || meals.bCal === 0) {
         sendNotification("☀️ 朝食の記録リマインダー", "朝食データがまだ入力されていません。写真解析でサッと記録しましょう！");
         sessionStorage.setItem(notifyKey, "true");
       }
     }
-    // 12:15 昼食チェック
     else if (hours === 12 && minutes >= 15 && minutes <= 30) {
       if (!meals.lCal || meals.lCal === 0) {
         sendNotification("🍱 昼食の記録リマインダー", "昼食の記録はお済みですか？午後の目標に向けて記録しましょう。");
         sessionStorage.setItem(notifyKey, "true");
       }
     }
-    // 19:15 夕食チェック
     else if (hours === 19 && minutes >= 15 && minutes <= 30) {
       if (!meals.dCal || meals.dCal === 0) {
         sendNotification("🌙 夕食の記録リマインダー", "夕食データが未入力です。ご飯の量や主菜を記録して1日の収支を締めましょう！");
         sessionStorage.setItem(notifyKey, "true");
       }
     }
-    // 23:00 締めくくりチェック
     else if (hours === 23 && minutes >= 0 && minutes <= 20) {
       const missing = [];
       if (todayLog.weight === null) missing.push("体重");
@@ -1405,7 +1473,6 @@
 
   setInterval(checkScheduledReminders, 60 * 1000);
 
-  // 初回起動
   refreshAllViews();
   updateNotifyButtonUI();
 </script>
